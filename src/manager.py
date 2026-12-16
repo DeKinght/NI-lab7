@@ -4,7 +4,8 @@ from typing import List, Tuple
 class Manager:
     def __init__(self, parameters: Parameters):
         self.parameters = parameters 
-
+        if parameters.min_transfer_pln > parameters.max_transfer_pln:
+            raise ValueError("Minimalna kwota przelewu nie może być większa niż maksymalna")
         self.apartments = {}
         self.tenants = {}
         self.transfers = []
@@ -114,6 +115,14 @@ class Manager:
         if apartment_key not in self.apartments:
             raise ValueError("Apartment key does not exist")
         return any([bill for bill in self.bills if bill.apartment == apartment_key and bill.settlement_year == year and bill.settlement_month == month])
+    def validate_transfers(self) -> List[Transfer]:
+        """Zwraca przelewy, których kwota jest poza dozwolonym zakresem [min, max]."""
+        min_pln = self.parameters.min_transfer_pln
+        max_pln = self.parameters.max_transfer_pln
+        return [
+            transfer for transfer in self.transfers
+            if transfer.amount_pln < min_pln or transfer.amount_pln > max_pln
+        ]
 
     @staticmethod
     def _normalize_name(name: str) -> str:
