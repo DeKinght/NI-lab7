@@ -1,4 +1,4 @@
-from src.models import Apartment, Bill, Parameters, Tenant, TenantSettlement, Transfer, ApartmentSettlement
+from src.models import Apartment, BlacklistEntry, Bill, Parameters, Tenant, TenantSettlement, Transfer, ApartmentSettlement
 from typing import List, Tuple
 
 class Manager:
@@ -10,6 +10,7 @@ class Manager:
         self.tenants = {}
         self.transfers = []
         self.bills = []
+        self.blacklist = []
        
         self.load_data()
 
@@ -18,6 +19,7 @@ class Manager:
         self.tenants = Tenant.from_json_file(self.parameters.tenants_json_path)
         self.transfers = Transfer.from_json_file(self.parameters.transfers_json_path)
         self.bills = Bill.from_json_file(self.parameters.bills_json_path)
+        self.blacklist = BlacklistEntry.from_json_file(self.parameters.blacklist_json_path)
 
     def check_tenants_apartment_keys(self) -> bool:
         for tenant in self.tenants.values():
@@ -121,3 +123,20 @@ class Manager:
             transfer for transfer in self.transfers
             if transfer.amount_pln < min_pln or transfer.amount_pln > max_pln
         ]
+
+    @staticmethod
+    def _normalize_name(name: str) -> str:
+        return name.strip().casefold()
+
+    def get_blacklist_reason(self, name: str) -> str | None:
+        wanted = self._normalize_name(name)
+        for entry in self.blacklist:
+            if self._normalize_name(entry.name) == wanted:
+                return entry.reason
+        return None
+
+    def is_on_blacklist(self, name: str) -> bool:
+        return self.get_blacklist_reason(name) is not None
+
+    def find_blacklisted_tenants(self) -> List[str]:
+        return [key for key, tenant in self.tenants.items() if self.is_on_blacklist(tenant.name)]

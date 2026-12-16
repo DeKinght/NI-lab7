@@ -11,6 +11,8 @@ class Parameters(BaseModel):
     bills_json_path: str = 'data/bills.json'
     min_transfer_pln: float = 0.0
     max_transfer_pln: float = 10000.0
+    blacklist_json_path: str = 'data/blacklist.json' 
+
 
 class Room(BaseModel):
     name: str
@@ -83,6 +85,17 @@ class Bill(BaseModel):
             data = json.load(file)
         assert isinstance(data, list), "Expected a list of bills"
         return [Bill(**bill) for bill in data]
+
+class BlacklistEntry(BaseModel):
+    name: str
+    reason: str
+
+    @staticmethod
+    def from_json_file(file_path: str) -> List['BlacklistEntry']:
+        with open(file_path, 'r', encoding='utf-8') as file:
+            data = json.load(file)
+        assert isinstance(data, list), "Expected a list of blacklist entries"
+        return [BlacklistEntry(**entry) for entry in data]
 
 
 class ApartmentSettlement(BaseModel):
