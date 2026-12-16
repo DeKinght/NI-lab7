@@ -1,0 +1,11 @@
+Funkcjonalność A: walidacja wartości skrajnych przelewów.
+
+Wymagania:
+- Parameters dostaje dwa nowe pola: min_transfer_pln i max_transfer_pln (float).
+- Manager ma metodę validate_transfers() -> list[Transfer].
+- Metoda zwraca listę przelewów, których amount_pln jest MNIEJSZY niż
+  min_transfer_pln albo WIĘKSZY niż max_transfer_pln (granice są dozwolone).
+- Kolejność wyniku jest taka sama jak kolejność w manager.transfers.
+- Gdy wszystkie przelewy są poprawne, zwracana jest pusta lista.
+- Metoda niczego nie usuwa z manager.transfers.
+- Gdy min_transfer_pln > max_transfer_pln, Manager(...) rzuca ValueError.
